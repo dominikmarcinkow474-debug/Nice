@@ -12,8 +12,21 @@ if (!secret || secret.length < 32) {
   process.exit(1);
 }
 
-const dataDir = process.env.DATA_DIR || (process.env.NODE_ENV === 'production' ? '/var/data' : __dirname);
-fs.mkdirSync(dataDir, { recursive: true });
+// Prefer the configured persistent disk. If it is not mounted or writable
+// (for example, on a Render service without an attached disk), use /tmp so
+// the server can still start. /tmp is ephemeral: data may disappear on restart.
+const preferredDataDir = process.env.DATA_DIR || (process.env.NODE_ENV === 'production' ? '/var/data' : path.join(__dirname, 'data'));
+let dataDir = preferredDataDir;
+try {
+  fs.mkdirSync(dataDir, { recursive: true });
+  fs.accessSync(dataDir, fs.constants.R_OK | fs.constants.W_OK);
+} catch (err) {
+  if (process.env.NODE_ENV !== 'production') throw err;
+  dataDir = path.join('/tmp', 'chess-account-data');
+  fs.mkdirSync(dataDir, { recursive: true });
+  fs.accessSync(dataDir, fs.constants.R_OK | fs.constants.W_OK);
+  console.warn(`WARNING: ${preferredDataDir} is not writable; using ${dataDir}. User accounts may be lost when the service restarts. Attach a persistent disk to keep them.`);
+}
 const usersFile = path.join(dataDir, 'users.json');
 if (!fs.existsSync(usersFile)) fs.writeFileSync(usersFile, '[]', { mode: 0o600 });
 function readUsers() {
