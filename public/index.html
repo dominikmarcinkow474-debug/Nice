@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <title>Chess Accounts</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="brand">
+      <div class="brand-icon" aria-hidden="true">♞</div>
+      <div>
+        <p class="eyebrow">DEIN SPIEL. DEIN ACCOUNT.</p>
+        <h1>CHESS <span>ACCOUNTS</span></h1>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="tabs" role="tablist" aria-label="Account-Aktion">
+        <button class="tab active" id="registerTab" type="button" role="tab" aria-selected="true">Create account</button>
+        <button class="tab" id="loginTab" type="button" role="tab" aria-selected="false">Log in</button>
+      </div>
+
+      <div id="authView">
+        <p class="eyebrow" id="formEyebrow">NEU HIER?</p>
+        <h2 id="formTitle">Erstelle deinen Account</h2>
+        <p class="muted" id="formDescription">Wähle einen Benutzernamen und ein sicheres Passwort.</p>
+
+        <form id="authForm">
+          <label for="username">Benutzername</label>
+          <input id="username" name="username" type="text" minlength="3" maxlength="20"
+                 pattern="[A-Za-z0-9_]{3,20}" autocomplete="username"
+                 placeholder="z. B. KnightMaster" required>
+          <small>3–20 Zeichen: Buchstaben, Zahlen oder Unterstrich.</small>
+
+          <label for="password">Passwort</label>
+          <input id="password" name="password" type="password" minlength="10" maxlength="72"
+                 autocomplete="new-password" placeholder="Mindestens 10 Zeichen" required>
+          <small id="passwordHint">Verwende ein Passwort, das du nicht auf anderen Seiten nutzt.</small>
+
+          <button class="primary" id="submitButton" type="submit">CREATE ACCOUNT <span>→</span></button>
+        </form>
+        <div id="notice" class="notice" role="status" aria-live="polite"></div>
+      </div>
+
+      <div id="loggedInView" hidden>
+        <p class="eyebrow">DU BIST ANGEMELDET</p>
+        <h2>Willkommen, <span id="currentUsername"></span>!</h2>
+        <p class="muted">Dein Account auf dieser Website ist aktiv.</p>
+        <div class="account-actions">
+          <a class="primary link-button" href="https://www.chess.com/register" target="_blank" rel="noopener noreferrer">
+            ZU CHESS.COM <span>↗</span>
+          </a>
+          <button class="secondary" id="logoutButton" type="button">Log out</button>
+        </div>
+        <p class="fineprint">Wichtig: Dieser Account gehört nur zu dieser Website. Für Chess.com musst du dort separat die Registrierung abschließen und eigene Chess.com-Zugangsdaten festlegen. Dein Passwort hier wird nicht an Chess.com übertragen.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>♟</span> Unabhängige Demo · Nicht mit Chess.com verbunden
+    </footer>
+  </main>
+</body>
+</html>
