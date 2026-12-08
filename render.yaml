@@ -5,15 +5,14 @@ services:
     plan: starter
     buildCommand: npm install
     startCommand: npm start
-    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: SESSION_SECRET
+        generateValue: true
     disk:
       name: chess-account-data
       mountPath: /var/data
       sizeGB: 1
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: DB_DIR
-        value: /var/data
-      - key: SESSION_SECRET
-        generateValue: true

@@ -1,45 +1,17 @@
-# Chess Accounts
+# Chess Account Website
 
-Eine eigenständige Website mit Registrierung und Login. Sie erstellt **keine Chess.com-Konten** und ist nicht mit Chess.com verbunden. Nach dem Login führt ein Link zur offiziellen Chess.com-Registrierung.
+A small Express website with its own registration/login and a link to the official Chess.com registration page.
 
-## Lokal starten
+## Important
+Accounts created here are **not Chess.com accounts**. Chess.com does not let an unrelated website create Chess.com credentials on its behalf through this project. Users must register directly with Chess.com. The app does not send passwords to Chess.com and does not automate temporary-email signups.
 
-Voraussetzung: Node.js 20 oder neuer.
+## Run locally
+1. Install Node.js 22.
+2. Run `npm install`.
+3. Set `SESSION_SECRET` to a random secret with at least 32 characters.
+4. Run `npm start` and open `http://localhost:3000`.
 
-```bash
-npm install
-```
+## Deploy on Render
+Push this folder to GitHub and create a Render Web Service from the repository. The included `render.yaml` configures Node 22, a persistent disk for user data, and a generated `SESSION_SECRET`. If you already have a Render service, ensure its Environment has `SESSION_SECRET` (at least 32 characters) and `DATA_DIR=/var/data`, and that a persistent disk is mounted at `/var/data`.
 
-Erstelle eine Datei `.env` mit:
-
-```env
-SESSION_SECRET=hier_einen_langen_zufaelligen_geheimen_wert_eintragen
-DB_DIR=./data
-```
-
-Dann:
-
-```bash
-npm start
-```
-
-Öffne http://localhost:3000
-
-## Auf Render veröffentlichen
-
-1. Lade alle Projektdateien in ein neues GitHub-Repository hoch.
-2. Wähle auf Render **New → Blueprint** und verbinde das Repository.
-3. Render liest `render.yaml` und richtet den Web Service ein.
-4. Prüfe, dass `SESSION_SECRET` als generierter geheimer Wert gesetzt ist und `DB_DIR=/var/data` lautet.
-5. Deploye. Der persistente Datenträger speichert Datenbank und Sessions auch nach einem Neustart.
-
-Hinweis: Die Render-Konfiguration verwendet einen persistenten Datenträger (Starter-Plan). Ohne persistenten Datenträger können lokale SQLite-Daten bei Deploys/Neustarts verloren gehen. Alternativ kann später eine verwaltete PostgreSQL-Datenbank eingebaut werden.
-
-## Sicherheit / Grenzen
-
-- Passwörter werden mit bcrypt gehasht und nicht im Klartext gespeichert.
-- Registrierung und Login sind rate-limitiert.
-- Sessions werden serverseitig in SQLite gespeichert; Session-Cookies sind HttpOnly und in Produktion Secure.
-- Verwende für echte Nutzer einen langen, geheimen `SESSION_SECRET`; veröffentliche ihn niemals in GitHub.
-- Diese einfache Vorlage ist ein Startpunkt, kein unabhängig geprüfter Produktionsdienst. Vor öffentlichem Betrieb sollten Datenschutz, Backups, Monitoring, E-Mail-Verifizierung, Passwort-Reset und weitere Sicherheitsprüfungen ergänzt werden.
-- Nutzername und Passwort dieser Website funktionieren **nicht automatisch** bei Chess.com. Chess.com-Konten müssen direkt bei Chess.com erstellt werden.
+This is a small starter app. For a public production service, add email verification, password reset, rate limiting, CSRF protection, and a persistent session store.

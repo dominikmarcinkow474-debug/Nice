@@ -1,22 +1,13 @@
 {
   "name": "chess-account-website",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "A small independent account website with a link to Chess.com registration",
+  "description": "A small account website with a link to official Chess.com registration",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": "22.x"
-  },
+  "engines": { "node": "22.x" },
+  "scripts": { "start": "node server.js" },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "connect-sqlite3": "^0.9.15",
     "express": "^4.21.2",
-    "express-rate-limit": "^7.5.0",
-    "express-session": "^1.18.1",
-    "helmet": "^8.0.0",
-    "better-sqlite3": "^11.8.1"
+    "express-session": "^1.18.1"
   }
 }
