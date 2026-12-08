@@ -1,98 +1,38 @@
-const registerTab = document.querySelector("#registerTab");
-const loginTab = document.querySelector("#loginTab");
-const form = document.querySelector("#authForm");
-const notice = document.querySelector("#notice");
-const submitButton = document.querySelector("#submitButton");
-const password = document.querySelector("#password");
-const passwordHint = document.querySelector("#passwordHint");
-const loggedInView = document.querySelector("#loggedInView");
-const authView = document.querySelector("#authView");
-let mode = "register";
-
-function showNotice(message, type = "") {
-  notice.textContent = message;
-  notice.className = `notice ${type}`;
+const form = document.querySelector('#authForm');
+const message = document.querySelector('#message');
+let mode = 'register';
+function setMode(next) {
+  mode = next;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === mode));
+  document.querySelector('#formTitle').textContent = mode === 'register' ? 'Neues Konto erstellen' : 'Bei deinem Konto anmelden';
+  document.querySelector('#submitBtn').textContent = mode === 'register' ? 'Konto erstellen' : 'Anmelden';
+  document.querySelector('#password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+  message.textContent = '';
 }
-function setMode(nextMode) {
-  mode = nextMode;
-  const registering = mode === "register";
-  registerTab.classList.toggle("active", registering);
-  loginTab.classList.toggle("active", !registering);
-  registerTab.setAttribute("aria-selected", String(registering));
-  loginTab.setAttribute("aria-selected", String(!registering));
-  document.querySelector("#formEyebrow").textContent = registering ? "NEU HIER?" : "WILLKOMMEN ZURÜCK";
-  document.querySelector("#formTitle").textContent = registering ? "Erstelle deinen Account" : "Melde dich an";
-  document.querySelector("#formDescription").textContent = registering
-    ? "Wähle einen Benutzernamen und ein sicheres Passwort."
-    : "Gib deine Zugangsdaten für diese Website ein.";
-  submitButton.innerHTML = registering ? 'CREATE ACCOUNT <span>→</span>' : 'LOG IN <span>→</span>';
-  passwordHint.textContent = registering
-    ? "Verwende ein Passwort, das du nicht auf anderen Seiten nutzt."
-    : "Dein Passwort für diese Website.";
-  password.autocomplete = registering ? "new-password" : "current-password";
-  password.minLength = registering ? 10 : 1;
-  showNotice("");
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setMode(b.dataset.tab)));
+async function request(url, data) {
+  const response = await fetch(url, { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: new URLSearchParams(data) });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Etwas ist schiefgelaufen.');
+  return result;
 }
-registerTab.addEventListener("click", () => setMode("register"));
-loginTab.addEventListener("click", () => setMode("login"));
-
-async function request(url, body) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "same-origin",
-    body: JSON.stringify(body)
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "Etwas ist schiefgelaufen.");
-  return data;
+function showAccount(email) {
+  document.querySelector('#auth').classList.add('hidden');
+  document.querySelector('#account').classList.remove('hidden');
+  document.querySelector('#accountEmail').textContent = email;
 }
-
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const username = document.querySelector("#username").value.trim();
-  const pass = password.value;
-  submitButton.disabled = true;
-  showNotice(mode === "register" ? "Account wird erstellt …" : "Anmeldung läuft …");
+form.addEventListener('submit', async e => {
+  e.preventDefault(); message.textContent = 'Einen Moment…';
+  const data = Object.fromEntries(new FormData(form));
   try {
-    const data = await request(mode === "register" ? "/api/register" : "/api/login", {
-      username, password: pass
-    });
-    form.reset();
-    showLoggedIn(data.username);
-  } catch (error) {
-    showNotice(error.message, "error");
-  } finally {
-    submitButton.disabled = false;
-  }
+    const result = await request(mode === 'register' ? '/api/register' : '/api/login', data);
+    showAccount(result.email);
+  } catch (err) { message.textContent = err.message; }
 });
-
-function showLoggedIn(username) {
-  authView.hidden = true;
-  loggedInView.hidden = false;
-  document.querySelector("#currentUsername").textContent = username;
-}
-function showLoggedOut() {
-  loggedInView.hidden = true;
-  authView.hidden = false;
-  setMode("login");
-}
-
-document.querySelector("#logoutButton").addEventListener("click", async () => {
-  try {
-    await fetch("/api/logout", { method: "POST", credentials: "same-origin" });
-    showLoggedOut();
-  } catch {
-    showNotice("Abmeldung fehlgeschlagen.", "error");
-  }
+document.querySelector('#logout').addEventListener('click', async () => {
+  await fetch('/api/logout', {method:'POST'});
+  document.querySelector('#account').classList.add('hidden');
+  document.querySelector('#auth').classList.remove('hidden');
+  form.reset(); setMode('login');
 });
-
-(async function checkSession() {
-  try {
-    const response = await fetch("/api/me", { credentials: "same-origin" });
-    const data = await response.json();
-    if (data.loggedIn) showLoggedIn(data.username);
-  } catch {
-    showNotice("Verbindung zum Server nicht möglich.", "error");
-  }
-})();
+fetch('/api/me').then(r=>r.json()).then(data=>{if(data.loggedIn)showAccount(data.email)}).catch(()=>{});
